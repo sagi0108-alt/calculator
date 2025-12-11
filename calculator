@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון כדאיות מחירים</title>
+<style>
+  body { font-family: Arial, sans-serif; direction: rtl; text-align: right; padding: 20px; background: #f0f4f8; }
+  h2 { color: #333; }
+  .product { background: #fff; padding: 10px 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  input { margin: 5px 0; padding: 5px; width: 100%; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; }
+  button { padding: 10px 15px; margin-top: 10px; border: none; border-radius: 5px; background: #007bff; color: #fff; cursor: pointer; }
+  button:hover { background: #0056b3; }
+  .result { margin-top: 20px; font-weight: bold; background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid #ccc; text-align: center; }
+  th { background: #007bff; color: #fff; }
+</style>
+</head>
+<body>
+
+<h2>מחשבון כדאיות מחירים</h2>
+
+<div id="products"></div>
+
+<button onclick="addProduct()">➕ הוסף מוצר נוסף</button>
+<br><br>
+<button onclick="calculate()">✅ חשב מי משתלם יותר</button>
+
+<div class="result" id="result" style="display:none;"></div>
+
+<script>
+let productCount = 0;
+
+function addProduct() {
+  productCount++;
+  const container = document.getElementById('products');
+  const div = document.createElement('div');
+  div.className = 'product';
+  div.innerHTML = `
+    <p><strong>מוצר ${productCount}</strong></p>
+    <label>כמות (ק"ג):<br><input type="number" class="qty" step="0.01"></label><br>
+    <label>מחיר (ש"ח):<br><input type="number" class="price" step="0.01"></label>
+  `;
+  container.appendChild(div);
+}
+
+function calculate() {
+  const qtyInputs = document.querySelectorAll('.qty');
+  const priceInputs = document.querySelectorAll('.price');
+  let unitPrices = [];
+  let filled = true;
+
+  qtyInputs.forEach((input, i) => {
+    const qty = parseFloat(input.value);
+    const price = parseFloat(priceInputs[i].value);
+    if (!qty || !price) filled = false;
+    unitPrices.push(price / qty);
+  });
+
+  if (!filled) {
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = 'block';
+    resultDiv.style.background = '#f8d7da';
+    resultDiv.style.color = '#721c24';
+    resultDiv.innerText = "אנא מלא את כל השדות בכל המוצרים.";
+    return;
+  }
+
+  let minPrice = Math.min(...unitPrices);
+  let bestProducts = [];
+  unitPrices.forEach((p, i) => {
+    if (p === minPrice) bestProducts.push(`מוצר ${i+1}`);
+  });
+
+  // טבלה של כל המוצרים עם הפרש באחוזים
+  let table = `<table><tr><th>מוצר</th><th>מחיר ל-1 ק"ג (ש"ח)</th><th>הפרש מהמשתלם ביותר (%)</th></tr>`;
+  unitPrices.forEach((p, i) => {
+    let diff = ((p - minPrice) / minPrice) * 100;
+    table += `<tr${p === minPrice ? ' style="background:#c3e6cb;"' : ''}>
+                <td>מוצר ${i+1}</td>
+                <td>${p.toFixed(2)}</td>
+                <td>${p === minPrice ? '-' : diff.toFixed(2)}</td>
+              </tr>`;
+  });
+  table += `</table>`;
+
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+  resultDiv.style.background = '#d4edda';
+  resultDiv.style.color = '#155724';
+  resultDiv.innerHTML = `<strong>המשתלם ביותר: ${bestProducts.join(', ')}</strong>${table}`;
+}
+
+// מתחילים עם שני מוצרים כברירת מחדל
+addProduct();
+addProduct();
+</script>
+
+</body>
+</html>
